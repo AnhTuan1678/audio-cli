@@ -1,79 +1,119 @@
-# audio-cli
+# @flor1n4/audio-cli
 
-CLI xử lý audio dựa trên FFmpeg: chuyển đổi sang MP3, đặt metadata, chuẩn hóa tên file và xem thông tin audio.
+CLI xử lý audio dựa trên FFmpeg: chuyển đổi định dạng, điều chỉnh tốc độ, cập nhật metadata, chuẩn hóa tên tệp và xem thông tin audio.
 
-Yêu cầu: Node.js 18 trở lên. FFmpeg được đóng gói cùng ứng dụng, không cần cài riêng.
+FFmpeg và FFprobe đã được đóng gói sẵn; không cần cài đặt riêng. Yêu cầu Node.js 18 trở lên.
 
 ## Cài đặt
 
-### Dùng bản mã nguồn hiện tại
-
-Tại thư mục dự án, cài dependencies và liên kết CLI vào hệ thống:
-
-```powershell
-cd D:\audio-cli
-npm install
-npm link
+```bash
+npm install -g @flor1n4/audio-cli
 ```
 
-Sau đó có thể dùng `audio-cli` trong bất kỳ thư mục nào:
+Kiểm tra sau khi cài đặt:
 
-```powershell
+```bash
 audio-cli --help
 audio-cli --version
 ```
 
-Để bỏ liên kết cài đặt cục bộ:
-
-```powershell
-npm unlink -g audio-cli
-```
-
-### Cài từ npm
-
-Sau khi package đã được publish lên npm, cài toàn cục bằng:
-
-```powershell
-npm install -g audio-cli
-audio-cli --help
-```
+> Windows PowerShell, macOS và Linux đều có thể dùng các lệnh dưới đây. Khi đường dẫn chứa khoảng trắng, hãy đặt trong dấu ngoặc kép.
 
 ## Cách dùng
 
-Cú pháp chung:
-
-```powershell
+```bash
 audio-cli <lệnh> <file-hoặc-thư-mục> [tùy-chọn]
 ```
 
-Nếu đường dẫn có khoảng trắng, đặt trong dấu ngoặc kép. Dùng `--help` sau mỗi lệnh để xem đầy đủ tùy chọn:
+Các lệnh khả dụng:
 
-```powershell
+| Lệnh | Mô tả |
+| --- | --- |
+| `convert` | Chuyển tệp audio sang định dạng mong muốn. |
+| `rename` | Chuẩn hóa tên tệp audio. |
+| `metadata` | Cập nhật metadata mà không thay đổi codec audio. |
+| `info` | Hiển thị codec, thời lượng, bitrate, kích thước và metadata. |
+
+Xem trợ giúp chi tiết cho từng lệnh:
+
+```bash
 audio-cli convert --help
 audio-cli metadata --help
 ```
 
-## Ví dụ
+## Chuyển đổi audio
 
-```powershell
-# Chuyển một file hoặc thư mục audio sang MP3
-audio-cli convert ./Novel --output ./output --album "Tiên Nghịch" --speed 1.5 --bitrate 192k
+```bash
+# Chuyển toàn bộ file trong thư mục sang MP3 và lưu tại thư mục khác
+audio-cli convert ./Novel --output ./output --album "Tiên Nghịch" --bitrate 192k
 
-# Duyệt thư mục con, giữ file gốc và xem trước kết quả
-audio-cli convert ./Novel --recursive --keep --dry-run
+# Quét cả thư mục con, tăng tốc 1.5 lần và giữ các tệp gốc
+audio-cli convert ./Novel --recursive --speed 1.5 --keep
 
-# Chuẩn hóa tên file (không ghi đè nếu trùng tên, trừ khi có --force)
-audio-cli rename ./Novel --recursive
+# Xem trước kết quả mà không thay đổi tệp
+audio-cli convert ./Novel --recursive --dry-run
 
-# Ghi metadata, giữ nguyên codec audio
-audio-cli metadata ./Novel --album "Tiên Nghịch" --artist "Audio Team" --title-from-filename --recursive
+# Xuất định dạng khác và giữ nguyên tên file
+audio-cli convert ./input --ext m4a --no-clean-name --keep
+```
 
-# Xem codec, thời lượng, bitrate, kích thước và metadata
+### Tùy chọn `convert`
+
+| Tùy chọn | Mặc định | Mô tả |
+| --- | --- | --- |
+| `-o, --output <dir>` | Thư mục của tệp đầu vào | Thư mục lưu kết quả. |
+| `-a, --album <name>` | — | Gán tên album. |
+| `-s, --speed <number>` | `1` | Tốc độ phát; phải lớn hơn `0`. |
+| `-b, --bitrate <bitrate>` | `128k` | Một trong: `64k`, `96k`, `128k`, `160k`, `192k`, `256k`, `320k`. |
+| `-e, --ext <ext>` | `mp3` | Phần mở rộng đầu ra, chỉ gồm chữ và số. |
+| `-r, --recursive` | `false` | Quét cả thư mục con. |
+| `-k, --keep` | `false` | Giữ lại tệp gốc. |
+| `-f, --force` | `false` | Ghi đè tệp đầu ra đã tồn tại. |
+| `--no-clean-name` | — | Không chuẩn hóa tên tệp đầu ra. |
+| `--dry-run` | `false` | Xem trước thao tác, không chuyển đổi. |
+| `-v, --verbose` | `false` | Hiển thị thông tin chi tiết. |
+
+## Chuẩn hóa tên tệp
+
+```bash
+# Chuẩn hóa tên các file trong thư mục hiện tại
+audio-cli rename ./Novel
+
+# Bao gồm thư mục con; ghi đè nếu tên đích đã tồn tại
+audio-cli rename ./Novel --recursive --force
+```
+
+Lệnh này loại bỏ ký tự không hợp lệ và chuẩn hóa tên tệp. Theo mặc định, tệp bị bỏ qua nếu tên đích đã tồn tại.
+
+## Cập nhật metadata
+
+```bash
+# Gán album và nghệ sĩ cho mọi tệp trong thư mục
+audio-cli metadata ./Novel --album "Tiên Nghịch" --artist "Audio Team"
+
+# Dùng tên tệp làm tiêu đề, bao gồm thư mục con
+audio-cli metadata ./Novel --title-from-filename --recursive
+```
+
+Phải cung cấp ít nhất một trong các tùy chọn `--album`, `--artist` hoặc `--title-from-filename`.
+
+## Xem thông tin tệp
+
+```bash
 audio-cli info ./Novel/chapter-01.mp3
 ```
 
+## Định dạng đầu vào hỗ trợ
+
+`mp3`, `m4a`, `aac`, `wav`, `flac`, `ogg`, `opus`, `wma`, `aiff`, `alac`, `ape`, `amr`, `3gp`, `webm`.
+
 ## Lưu ý an toàn
 
-- `convert` xóa file gốc sau khi chuyển đổi, trừ khi thêm `--keep`.
-- Nên chạy với `--dry-run` trước khi xử lý cả thư mục.
-- Khi input đã là MP3 và output trùng chính tệp đó, CLI dùng tệp tạm để bảo vệ dữ liệu nguồn.
+- `convert` xóa tệp gốc sau khi chuyển đổi thành công, trừ khi dùng `--keep`.
+- Nên dùng `--dry-run` trước khi xử lý thư mục lớn.
+- `metadata` cập nhật trực tiếp tệp nguồn; nên sao lưu dữ liệu quan trọng trước khi chạy hàng loạt.
+- Khi đầu vào và đầu ra là cùng một tệp (ví dụ MP3 sang MP3), công cụ dùng tệp tạm để tránh mất dữ liệu.
+
+## License
+
+MIT

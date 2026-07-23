@@ -1,6 +1,6 @@
 {
   "name": "@flor1n4/audio-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CLI convert audio to mp3 with metadata, rename and speed control.",
   "type": "commonjs",
   "bin": {
